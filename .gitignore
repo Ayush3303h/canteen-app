@@ -11,3 +11,4 @@ mobile/dist
 # Local Git metadata and dependencies
 mobile/.git/
 **/node_modules/
+migration-safety-backup/

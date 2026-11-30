@@ -1,6 +1,11 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
-import { sqliteFileUrl } from "./src/lib/databaseUrl";
+
+const databaseUrl = process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL is not configured");
+}
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -9,6 +14,6 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: sqliteFileUrl(),
+    url: databaseUrl,
   },
 });
