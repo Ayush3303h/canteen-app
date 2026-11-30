@@ -1,0 +1,13 @@
+node_modules
+.DS_Store
+*.tsbuildinfo
+.env
+server/generated
+server/prisma/dev.db
+server/prisma/dev.db-journal
+mobile/.expo
+mobile/dist
+
+# Local Git metadata and dependencies
+mobile/.git/
+**/node_modules/

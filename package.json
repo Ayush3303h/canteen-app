@@ -1,0 +1,9 @@
+{
+  "name": "canteen-manager",
+  "private": true,
+  "scripts": {
+    "server": "npm run dev --prefix server",
+    "mobile": "npm run start --prefix mobile",
+    "typecheck": "npm run typecheck --prefix server && npm run typecheck --prefix mobile"
+  }
+}

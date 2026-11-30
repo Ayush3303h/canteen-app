@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Item {
+  id           String    @id @default(cuid())
+  name         String
+  sellingPrice Int
+  costPrice    Int
+  category     String?
+  isActive     Boolean   @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sales        Sale[]
+
+  @@index([deletedAt])
+  @@index([category])
+}
+
+model Sale {
+  id                   String   @id @default(cuid())
+  date                 String
+  itemId               String
+  item                 Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  quantity             Int
+  sellingPriceSnapshot Int
+  costPriceSnapshot    Int
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([date, itemId])
+  @@index([date])
+}
