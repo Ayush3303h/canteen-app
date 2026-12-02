@@ -1,8 +1,13 @@
 import { type QueryClient, type QueryKey } from "@tanstack/react-query";
+import { Platform } from "react-native";
 import { File, Paths } from "expo-file-system";
 
-const file = new File(Paths.document, "canteen-query-cache.json");
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function getCacheFile(): File | null {
+  if (Platform.OS === "web") return null;
+  return new File(Paths.document, "canteen-query-cache.json");
+}
 
 type CacheEntry = {
   queryKey: QueryKey;
@@ -17,7 +22,8 @@ type Snapshot = {
 
 export async function restoreQueryCache(client: QueryClient): Promise<void> {
   try {
-    if (!file.exists) return;
+    const file = getCacheFile();
+    if (!file || !file.exists) return;
     const snapshot = JSON.parse(await file.text()) as Snapshot;
     if (!snapshot || !Array.isArray(snapshot.queries)) return;
     if (Date.now() - snapshot.savedAt > MAX_AGE_MS) return;
@@ -31,9 +37,14 @@ export async function restoreQueryCache(client: QueryClient): Promise<void> {
 }
 
 export function persistQueryCache(client: QueryClient): () => void {
+  if (Platform.OS === "web") {
+    return () => undefined;
+  }
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const save = () => {
+    const file = getCacheFile();
+    if (!file) return;
     const queries: CacheEntry[] = [];
     for (const query of client.getQueryCache().getAll()) {
       if (query.state.status !== "success" || query.state.data === undefined) continue;

@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "dc7c93dd-0ca9-4caa-9b19-fef92d5c285b"
+      }
+    },
+    "android": {
+      "package": "com.ayush3303h.canteenmanager"
+    }
+  }
+}
