@@ -7,21 +7,44 @@ import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
+import { persistQueryCache, restoreQueryCache } from "@/src/lib/queryCache";
 import { theme } from "@/src/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
+  const [ready, setReady] = useState(false);
   const [queryClient] = useState(
     () =>
       new QueryClient({
-        defaultOptions: { queries: { retry: 1, staleTime: 10_000 } },
+        defaultOptions: {
+          queries: {
+            retry: 1,
+            staleTime: 20_000,
+            gcTime: 24 * 60 * 60 * 1000,
+          },
+        },
       }),
   );
 
   useEffect(() => {
-    SplashScreen.hideAsync().catch(() => undefined);
-  }, []);
+    let unsubscribe: () => void = () => undefined;
+    let cancelled = false;
+    restoreQueryCache(queryClient)
+      .catch(() => undefined)
+      .finally(() => {
+        if (cancelled) return;
+        unsubscribe = persistQueryCache(queryClient);
+        setReady(true);
+        SplashScreen.hideAsync().catch(() => undefined);
+      });
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [queryClient]);
+
+  if (!ready) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.colors.background }}>

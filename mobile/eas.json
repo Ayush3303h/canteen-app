@@ -5,11 +5,14 @@
   },
   "build": {
     "development": {
-      "developmentClient": true,
       "distribution": "internal",
       "android": {
         "buildType": "apk"
-      }
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://canteen-app-4box.onrender.com"
+      },
+      "developmentClient": true
     },
     "preview": {
       "distribution": "internal",
@@ -17,15 +20,16 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://localhost:4000"
+        "EXPO_PUBLIC_API_URL": "https://canteen-app-4box.onrender.com"
       }
     },
     "production": {
+      "distribution": "internal",
       "android": {
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://localhost:4000"
+        "EXPO_PUBLIC_API_URL": "https://canteen-app-4box.onrender.com"
       }
     }
   }

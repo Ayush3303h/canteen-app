@@ -4,7 +4,7 @@ import type { Dashboard, DayDetail, DayTotal, Item, ItemInput, MonthlyReport, Sa
 
 export const http = axios.create({
   baseURL: `${apiBaseUrl}/api`,
-  timeout: 15000,
+  timeout: 50_000,
   headers: { "Content-Type": "application/json" },
 });
 
@@ -13,6 +13,9 @@ export function errorMessage(error: unknown): string {
     const data: unknown = error.response?.data;
     if (typeof data === "object" && data !== null && "message" in data && typeof data.message === "string") {
       return data.message;
+    }
+    if (error.code === "ECONNABORTED") {
+      return "The server is still waking up. Wait a moment and try again.";
     }
     if (error.code === "ERR_NETWORK" || error.message === "Network Error") {
       return "Can't reach the server. Check that the API is running and EXPO_PUBLIC_API_URL points at this computer.";

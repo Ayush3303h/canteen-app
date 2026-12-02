@@ -1,0 +1,15 @@
+name: Keep API awake
+
+on:
+  schedule:
+    # Render's free web service sleeps after 15 minutes without traffic.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping health check
+        run: curl --retry 6 --retry-all-errors --retry-delay 5 --max-time 90 -fsS "https://canteen-app-4box.onrender.com/api/health"

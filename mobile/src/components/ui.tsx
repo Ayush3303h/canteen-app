@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -157,11 +157,22 @@ export function EmptyState({
 }
 
 export function SkeletonList() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 2500);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <View style={styles.skeletonWrap}>
       {[0, 1, 2, 3].map((item) => (
         <View key={item} style={styles.skeleton} />
       ))}
+      {slow ? (
+        <Text style={styles.slow}>
+          Still reaching the server. After the app has been closed for a while, the free server can take up to a minute to wake up.
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -256,6 +267,7 @@ const styles = StyleSheet.create({
   emptyMessage: { fontSize: 15, color: theme.colors.muted, textAlign: "center", lineHeight: 22 },
   skeletonWrap: { gap: 12 },
   skeleton: { height: 92, borderRadius: 16, backgroundColor: theme.colors.skeleton },
+  slow: { color: theme.colors.muted, fontSize: 14, lineHeight: 20 },
   section: { marginBottom: 10, marginTop: 8 },
   sectionTitle: { fontSize: 18, fontWeight: "700", color: theme.colors.text },
   sectionSubtitle: { fontSize: 13, color: theme.colors.muted, marginTop: 2 },

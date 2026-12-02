@@ -154,14 +154,13 @@ export async function getMonthlyReport(month: string): Promise<MonthlyReport> {
 export async function getDashboard(): Promise<Dashboard> {
   const today = todayISO();
   const month = today.slice(0, 7);
-  const from = addDays(today, -6);
-  const [todayRows, monthRows, week] = await Promise.all([
-    dailyTotals(today, today),
-    dailyTotals(`${month}-01`, today),
-    dailyTotals(from, today),
-  ]);
-
-  const todaySummary = todayRows[0] ?? { date: today, ...summarize(0, 0, 0) };
+  const monthFrom = `${month}-01`;
+  const weekFrom = addDays(today, -6);
+  const from = monthFrom < weekFrom ? monthFrom : weekFrom;
+  const rows = await dailyTotals(from, today);
+  const todaySummary = rows.find((day) => day.date === today) ?? { date: today, ...summarize(0, 0, 0) };
+  const monthRows = rows.filter((day) => day.date >= monthFrom);
+  const week = rows.filter((day) => day.date >= weekFrom);
   const monthRevenue = monthRows.reduce((sum, day) => sum + day.revenue, 0);
   const monthCost = monthRows.reduce((sum, day) => sum + day.cost, 0);
   const monthItems = monthRows.reduce((sum, day) => sum + day.itemsSold, 0);

@@ -6,6 +6,7 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
+        lazy: true,
         headerShadowVisible: false,
         headerStyle: { backgroundColor: theme.colors.background },
         headerTitleStyle: { fontWeight: "700", color: theme.colors.text },

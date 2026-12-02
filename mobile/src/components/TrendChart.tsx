@@ -1,11 +1,24 @@
+import { useEffect, useState } from "react";
 import { useWindowDimensions, View, Text, StyleSheet } from "react-native";
-import { LineChart } from "react-native-gifted-charts";
 import { theme } from "@/src/theme";
+
+type LineChartComponent = typeof import("react-native-gifted-charts").LineChart;
 
 type Point = { date: string; revenue: number; profit: number };
 
 export function TrendChart({ points, scrollable = false }: { points: Point[]; scrollable?: boolean }) {
   const { width } = useWindowDimensions();
+  const [LineChart, setLineChart] = useState<LineChartComponent | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void import("react-native-gifted-charts").then((mod) => {
+      if (!cancelled) setLineChart(() => mod.LineChart);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const chartWidth = Math.max(260, Math.min(width - 64, 760));
   const rupees = points.flatMap((point) => [point.revenue / 100, point.profit / 100]);
   const max = Math.max(10, ...rupees, 0);
@@ -18,6 +31,7 @@ export function TrendChart({ points, scrollable = false }: { points: Point[]; sc
         <Legend color={theme.colors.primary} label="Revenue" />
         <Legend color={theme.colors.profit} label="Profit" />
       </View>
+      {LineChart ? (
       <LineChart
         data={points.map((point) => ({
           value: point.revenue / 100,
@@ -55,6 +69,9 @@ export function TrendChart({ points, scrollable = false }: { points: Point[]; sc
         yAxisLabelWidth={46}
         isAnimated={false}
       />
+      ) : (
+        <View style={styles.chartPlaceholder} />
+      )}
     </View>
   );
 }
@@ -87,4 +104,5 @@ const styles = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: 5 },
   legendLabel: { fontSize: 13, color: theme.colors.muted, fontWeight: "600" },
   axis: { color: theme.colors.muted, fontSize: 12 },
+  chartPlaceholder: { height: 168 },
 });
